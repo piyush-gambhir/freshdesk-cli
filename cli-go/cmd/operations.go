@@ -44,12 +44,13 @@ func (a *app) addOperation(root *cobra.Command, op registry.Operation) {
 		}
 		parent = found
 	}
-	use := op.Command[len(op.Command)-1]
+	var use strings.Builder
+	use.WriteString(op.Command[len(op.Command)-1])
 	for _, p := range op.PathParameters {
-		use += " " + strings.ToUpper(strings.ReplaceAll(p, "_", "-"))
+		use.WriteString(" " + strings.ToUpper(strings.ReplaceAll(p, "_", "-")))
 	}
 	short := strings.ToUpper(op.Method) + " " + op.Path
-	c := &cobra.Command{Use: use, Short: short, Long: short + "\n\nReference: https://developers.freshdesk.com/api/#" + op.SourceAnchor,
+	c := &cobra.Command{Use: use.String(), Short: short, Long: short + "\n\nReference: https://developers.freshdesk.com/api/#" + op.SourceAnchor,
 		Args: cobra.ExactArgs(len(op.PathParameters)), Annotations: map[string]string{"effect": op.Effect, "operation": op.ID}}
 	if op.Note != "" {
 		c.Long += "\n\n" + op.Note
@@ -213,8 +214,8 @@ func (a *app) prepare(cmd *cobra.Command, op registry.Operation, path string, r 
 		q.Add(k, v)
 	}
 	for k, p := range r.fields {
-		if strings.HasPrefix(k, "query:") {
-			key := strings.TrimPrefix(k, "query:")
+		if after, ok := strings.CutPrefix(k, "query:"); ok {
+			key := after
 			name := strings.ReplaceAll(key, "_", "-")
 			if cmd.Flags().Changed(name) {
 				q.Set(key, *p)
@@ -297,8 +298,8 @@ func (a *app) prepare(cmd *cobra.Command, op registry.Operation, path string, r 
 		}
 	}
 	for k, p := range r.fields {
-		if strings.HasPrefix(k, "body:") {
-			key := strings.TrimPrefix(k, "body:")
+		if after, ok := strings.CutPrefix(k, "body:"); ok {
+			key := after
 			name := strings.ReplaceAll(key, "_", "-")
 			if cmd.Flags().Changed(name) {
 				if body == nil {

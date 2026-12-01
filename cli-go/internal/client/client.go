@@ -39,7 +39,7 @@ func Domain(value string) (string, error) {
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") || u.Port() != "" || !hostPattern.MatchString(u.Hostname()) || !strings.Contains(u.Hostname(), ".") {
 		return "", fmt.Errorf("domain must be an account slug, hostname, or HTTPS origin without a path, port, or credentials")
 	}
-	for _, part := range strings.Split(u.Hostname(), ".") {
+	for part := range strings.SplitSeq(u.Hostname(), ".") {
 		if !slug.MatchString(part) {
 			return "", fmt.Errorf("domain contains an invalid hostname label")
 		}
@@ -56,7 +56,7 @@ func Path(value string) (string, error) {
 	if err != nil || derr != nil || u.Host != "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.ContainsAny(decoded, "%\\\r\n\x00?#{}") || strings.Contains(decoded, "//") || strings.Count(decoded, "/") != strings.Count(value, "/") {
 		return "", fmt.Errorf("path must be a relative API path without a query, fragment, or placeholders; use --param for query values")
 	}
-	for _, part := range strings.Split(decoded, "/") {
+	for part := range strings.SplitSeq(decoded, "/") {
 		if part == ".." || part == "." {
 			return "", fmt.Errorf("path traversal is not allowed")
 		}

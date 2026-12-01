@@ -130,8 +130,7 @@ func execute(ctx context.Context, a *app, args []string) int {
 	}
 	a.format = errorFormat(root, args, a.format)
 	apiErr := &client.APIError{Kind: "usage", Message: err.Error(), Outcome: "failed"}
-	var remote *client.APIError
-	if errors.As(err, &remote) {
+	if remote, ok := errors.AsType[*client.APIError](err); ok {
 		apiErr = remote
 	}
 	bytes, _ := json.Marshal(map[string]any{"contract_version": "agent-cli/v1", "error": apiErr})
