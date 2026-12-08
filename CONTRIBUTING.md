@@ -40,7 +40,7 @@ Bump `cli-go/VERSION` in a pull request. Required CI and CodeQL checks must pass
 
 A source checkout can use `make install`; end users can use the checksummed installer or `freshdesk update`.
 
-Keep tests focused on behavior, request construction, and safety boundaries. Document user-visible flag or behavior changes and regenerate `docs/` in the same change.
+Keep tests focused on behavior, request construction, and safety boundaries. Document user-visible flag or behavior changes and regenerate `docs/` in the same change; update `freshdesk/SKILL.md`, `docs/llms.txt`, and `docs/CREDENTIALS.md` when they are affected.
 
 ## Website
 

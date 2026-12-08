@@ -94,10 +94,10 @@ No API requests are automatically retried. Throttling returns `retry_after`; an 
 | Community | `discussions categories`, `discussions forums`, `discussions topics`, `discussions comments` |
 | Custom objects | `custom-objects`, `custom-objects records` |
 | Workflows | `automations`, `scenario-automations`, `sla-policies`, `business-hours`, `activities` |
-| Support operations | `time-entries`, `service`, `csat`, `surveys`, `products` |
+| Support operations | `canned-responses`, `time-entries`, `service`, `csat`, `surveys`, `products` |
 | Configuration | `email`, `email-configs`, `settings`, `account`, `jobs`, `audit-log` |
 | Collaboration | `threads`, `threads messages` |
-| Local tools | `auth`, `config`, `doctor`, `commands`, `api`, `completion`, `version`, `update` |
+| Local tools | `auth`, `config`, `doctor`, `commands`, `api`, `completion`, `version`, `update`, `report-bug` |
 
 See the generated [command reference](docs/commands.md) and [API coverage map](docs/api-coverage.md) for exact routes, positional arguments, effects, and upstream discrepancies.
 
@@ -139,9 +139,11 @@ Profiles live in `~/.config/freshdesk-cli/config.yaml`, respecting `XDG_CONFIG_H
 | `FRESHDESK_READ_ONLY`, `FRESHDESK_NO_INPUT` | Sticky restrictions (`1` or `true`) |
 | `FRESHDESK_VERBOSE`, `FRESHDESK_QUIET` | Diagnostic controls |
 
+The full authentication guide, including storage locations and permissions, is [docs/CREDENTIALS.md](docs/CREDENTIALS.md).
+
 ## Coding agents
 
-The operational skill is [freshdesk/SKILL.md](freshdesk/SKILL.md).
+The operational skill is [freshdesk/SKILL.md](freshdesk/SKILL.md). The machine-readable manual is [docs/llms.txt](docs/llms.txt).
 
 ```sh
 freshdesk commands -o json
@@ -153,6 +155,8 @@ freshdesk api methods -o json
 Discovery and resolution work offline, without loading configuration or touching the keychain. The resolver uses the real command parser. Unknown raw routes are classified as writes, including GET. Credentials are redacted from resolved flags. Request previews and plan hashes support review before execution; authorization remains the caller's responsibility.
 
 Resolver classifications include explicit `secret_output` and `interactive` booleans for harnesses such as Reckon. `secret_output` is false; `auth login` is marked interactive unless `--key-stdin` is selected.
+
+`freshdesk report-bug -t "what broke"` files a public GitHub issue about the CLI itself, with the last failed command attached, so agents can report CLI bugs as they hit them. Values, ids, emails, hosts (including your helpdesk domain) and tokens are scrubbed first; `--dry-run` shows the report without filing it. It needs no Freshdesk credentials and works in read-only mode.
 
 ## Coverage and verification limits
 
