@@ -23,7 +23,7 @@ func (f transportFunc) RoundTrip(r *http.Request) (*http.Response, error) { retu
 
 func isolate(t *testing.T) {
 	t.Helper()
-	for _, key := range []string{"FRESHDESK_API_KEY", "FRESHDESK_DOMAIN", "FRESHDESK_PROFILE", "FRESHDESK_READ_ONLY", "FRESHDESK_NO_INPUT", "FRESHDESK_VERBOSE"} {
+	for _, key := range []string{"FRESHDESK_API_KEY", "FRESHDESK_DOMAIN", "FRESHDESK_PROFILE", "FRESHDESK_READ_ONLY", "FRESHDESK_NO_INPUT", "FRESHDESK_VERBOSE", "FRESHDESK_NO_BUG_REPORTS", "NO_BUG_REPORTS"} {
 		t.Setenv(key, "")
 	}
 	t.Setenv("FRESHDESK_CONFIG", filepath.Join(t.TempDir(), "config.yaml"))

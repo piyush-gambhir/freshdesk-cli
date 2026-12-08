@@ -1,0 +1,154 @@
+# Freshdesk CLI
+
+> An independent command-line client for the Freshdesk REST API. Named commands cover 266 documented API operation variants: tickets, conversations, contacts, companies, agents, groups, knowledge base (solutions) with translations, community forums, custom-object records, canned responses, automations, SLA policies, email settings, imports/exports, threads and more. Output as table, JSON, YAML or CSV.
+
+This is the machine-readable manual for the `freshdesk` command-line tool, for LLMs and coding agents.
+
+## About
+
+- **Binary:** `freshdesk`
+- **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Freshworks.
+- **Platforms:** macOS, Linux, Windows (amd64, arm64). Go 1.27.3+ to build from source.
+- **Agent-friendly:** `-o json|yaml|csv`, offline command discovery (`freshdesk commands`), `--read-only`, `--no-input`, write previews with `--dry-run` and plan hashes (`--expect-plan`), data on stdout and diagnostics on stderr, JSON errors under `-o json`.
+
+## Links
+
+- Source: https://github.com/piyush-gambhir/freshdesk-cli
+- Documentation site: https://projects.piyushgambhir.com/freshdesk-cli/docs (its own generated index: https://projects.piyushgambhir.com/freshdesk-cli/llms.txt)
+- Skill: https://github.com/piyush-gambhir/freshdesk-cli/blob/main/freshdesk/SKILL.md
+- Full command reference: https://github.com/piyush-gambhir/freshdesk-cli/blob/main/docs/commands.md
+- API coverage map: https://github.com/piyush-gambhir/freshdesk-cli/blob/main/docs/api-coverage.md
+- Auth guide: https://github.com/piyush-gambhir/freshdesk-cli/blob/main/docs/CREDENTIALS.md
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/freshdesk-cli/main/install.sh | sh
+freshdesk update --check   # later: check for a release
+freshdesk update --yes     # install it, checksum-verified
+```
+
+## Authenticate
+
+- Every request needs a helpdesk domain and an API key (Freshdesk > profile picture > Profile settings > API key).
+- CI/agents: set `FRESHDESK_DOMAIN` (account slug like `yourcompany`, or an HTTPS hostname) and `FRESHDESK_API_KEY`; no login needed.
+- `freshdesk auth login [--profile NAME] [--domain D]`: hidden key prompt, verified with `GET /api/v2/agents/me`, saved to the OS keychain. `--key-stdin` reads the key from stdin, `--no-verify` skips the check, `--insecure-storage` uses a 0600 plaintext file, `--save-read-only` saves a read-only profile.
+- `freshdesk auth status [--verify]`, `auth list`, `auth use NAME`, `auth logout`.
+- Key precedence: `--api-key` > `FRESHDESK_API_KEY` > selected profile. Domain: `--domain` > `FRESHDESK_DOMAIN` > profile. Profile: `--profile` > `FRESHDESK_PROFILE` > current profile.
+
+## Global flags
+
+`-o/--output table|json|yaml|csv`, `--profile`, `--domain`, `--api-key`, `--timeout` (default 30s), `--read-only`, `--no-input`, `--dry-run`, `-y/--yes`, `--expect-plan HASH`, `-q/--quiet`, `-v/--verbose`.
+
+## Commands
+
+API commands take resource IDs as positional arguments in route order (`freshdesk tickets get 123`, `freshdesk tickets note 123 ...`). List commands accept `--page`, `--per-page`, `--all`, `--max-pages` and `--param KEY=VALUE`. Write commands accept `--input-json`, `--set FIELD=VALUE`, `--body-file`, `--attach FILE`, `--upload FIELD=FILE`, `--dry-run`, `--expect-plan`, `--yes`. Run `freshdesk <group> <command> --help` for flags.
+
+### API resource groups
+
+- `account`: reads get; writes export
+- `activities`: writes publish
+- `admin-groups`: reads agents list, get, list; writes agents update, create, delete, update
+- `agents`: reads autocomplete, availability get, availability list, get, list, me; writes availability update, bulk-create, create, delete, update
+- `attachments`: writes delete
+- `audit-log`: reads exports get; writes exports create
+- `automations`: reads get, list; writes create, delete, update
+- `business-hours`: reads get, list
+- `canned-responses`: reads folders get, folders list, folders responses, get; writes bulk-create, create, folders create, folders update, update
+- `companies`: reads autocomplete, exports get, get, imports get, imports list, list, search; writes create, delete, exports create, imports cancel, imports create, update
+- `company-fields`: reads get, list; writes create, delete, update
+- `contact-fields`: reads get, list; writes create, delete, update
+- `contacts`: reads autocomplete, exports get, get, imports get, imports list, list, search; writes create, delete, exports create, hard-delete, imports cancel, imports create, make-agent, merge, restore, send-invite, update
+- `conversations`: writes delete, update
+- `csat`: reads responses list, surveys list; writes responses create
+- `custom-objects`: reads get, list, records count, records filter, records get, records list; writes records create, records delete, records update
+- `discussions`: reads categories get, categories list, comments list, forums follow-status, forums get, forums list, topics follow-status, topics followed, topics get, topics list, topics participated; writes categories create, categories delete, categories update, comments create, comments delete, comments update, forums create, forums delete, forums follow, forums unfollow, forums update, topics create, topics delete, topics follow, topics unfollow, topics update
+- `email-configs`: reads get, list
+- `email`: reads bcc get, mailboxes get, mailboxes list, settings get; writes bcc update, mailboxes create, mailboxes delete, mailboxes update, settings update
+- `groups`: reads get, list; writes create, delete, update
+- `jobs`: reads get
+- `outbound-messages`: reads get; writes send
+- `products`: reads get, list
+- `roles`: reads get, list
+- `scenario-automations`: reads list
+- `service`: reads groups get, tasks get; writes groups create, groups delete, groups update, make-technician, tasks create, tasks delete, tasks update
+- `settings`: reads get
+- `skills`: reads get, list; writes create, delete, update
+- `sla-policies`: reads list; writes create, update
+- `solutions`: reads articles get, articles list, articles search, articles translations get, articles translations list, categories get, categories list, categories translations get, categories translations list, folders get, folders list, folders subfolders, folders translations get, folders translations list, folders translations subfolders; writes articles create, articles delete, articles translations create, articles translations update, articles update, categories create, categories delete, categories translations create, categories translations update, categories update, folders create, folders delete, folders translations create, folders translations update, folders update
+- `surveys`: reads list, ratings list
+- `threads`: reads get, messages get, messages quote; writes create, delete, messages create, messages delete, messages update, update
+- `ticket-fields`: reads get, list, sections get, sections list; writes create, delete, sections create, sections delete, sections update, update
+- `ticket-forms`: reads fields get, get, list; writes clone, create, delete, fields delete, fields update, update
+- `tickets`: reads access list, archived conversations, archived get, associated, conversations, fields, get, list, prime-association, ratings, search, summary get, time-entries, watchers list; writes access create, access delete, access update, archived delete, bulk-delete, bulk-unwatch, bulk-update, bulk-watch, create, delete, forward, merge, note, outbound-email, ratings create, reply, reply-to-forward, restore, summary delete, summary update, unwatch, update, watch
+- `time-entries`: reads list; writes create, delete, toggle, update
+
+### api
+
+- `freshdesk api methods`: list the reviewed API operations offline.
+- `freshdesk api request METHOD PATH`: raw call on the configured helpdesk origin. Known routes keep their registry effect; unknown routes (even GET) are writes. Manual pagination with `--param page=N`.
+
+### auth
+
+Manage API keys and named profiles: `login`, `status` (`--verify` makes one request), `list`, `use NAME`, `logout` (local credentials only).
+
+### commands
+
+Offline discovery, without config, keychain or network: `freshdesk commands -o json` (catalog with effects and flags), `commands describe ID` (e.g. `freshdesk.tickets.reply`), `commands resolve -- ARGS` (what a command line would do: effect, flags, positionals, without running it).
+
+### completion
+
+`freshdesk completion bash|zsh|fish|powershell`
+
+### config
+
+`config show`, `config list-profiles`, `config use-profile NAME` (aliases of the auth profile commands).
+
+### doctor
+
+Check local configuration; `--online` also verifies the API key with one request.
+
+### report-bug
+
+File a scrubbed bug report about this CLI. See "Reporting bugs".
+
+### update
+
+Check (`--check`) or install (`--yes`) the latest checksummed GitHub release.
+
+### version
+
+Print version, commit, build date and catalog hash.
+
+## Reporting bugs
+
+`freshdesk report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a public GitHub issue on
+piyush-gambhir/freshdesk-cli (label `agent-report`) through `gh`, or prints a prefilled link without it.
+The last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first:
+the command keeps only command words and flag names; the values typed on it are also removed from the
+error, as are tokens, emails, URLs, hosts (including your `<company>.freshdesk.com` domain), IPs, ids,
+numbers of 6+ digits, phone numbers, names after words like "company" or "user", bracketed and quoted
+text, and non-English words. API response details are never attached. Reports are public: keep names,
+ids and ticket contents out of the title and description. An open report with the same title gets a
+comment instead. Limit: 5 a day. `--dry-run` shows the report without filing. It needs no Freshdesk
+credentials and works in read-only mode. Use it for CLI bugs, not for auth, permission, input or
+Freshdesk outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or
+`FRESHDESK_NO_BUG_REPORTS=1`: no failure is recorded and `report-bug` refuses to file.
+
+## Conventions
+
+- Reads: `--read-only --no-input -o json`. Writes need `--yes` without a terminal; preview first with `--dry-run` (needs a domain, no key, sends nothing) and bind execution with `--expect-plan <plan.plan_hash>`.
+- Effects come from the reviewed registry, never from HTTP verbs: `ticket-forms clone` is a write over GET.
+- JSON/YAML API results are `{contract_version, command_id, data, meta}`. `data` preserves the vendor response; with `--all` it is the combined array. Check `meta.complete` and `meta.next_page_url` before treating a list as complete.
+- Ticket lists default to the last 30 days unless `--updated-since` is set. Search returns 30 per page, at most 10 pages.
+- Ticket `--status open|pending|resolved|closed` and `--priority low|medium|high|urgent` map to Freshdesk numbers; other values pass through.
+- `--set FIELD=VALUE` takes JSON or text; dotted names build nested objects (`--set custom_fields.cf_team=Support`). `--body-file` sends text or HTML as-is.
+- No request is retried automatically. Throttling returns `retry_after`; an ambiguous write failure reports `outcome: unknown` (inspect the server before repeating).
+- Errors: exit code 1; stderr is `{"contract_version": "agent-cli/v1", "error": {"kind", "message", "http_status", "retry_after", "outcome"}}` under `-o json`, else `Error: <message>`. A crash exits 2.
+- `--read-only`, `FRESHDESK_READ_ONLY=1` or a read-only profile blocks API writes, profile changes and self-update; environment restrictions cannot be undone with `--read-only=false`.
+
+## Environment
+
+`FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY`, `FRESHDESK_PROFILE`, `FRESHDESK_CONFIG`, `FRESHDESK_READ_ONLY`, `FRESHDESK_NO_INPUT`, `FRESHDESK_QUIET`, `FRESHDESK_VERBOSE`, `FRESHDESK_NO_BUG_REPORTS`, `XDG_CONFIG_HOME`. Config: `~/.config/freshdesk-cli/config.yaml`.

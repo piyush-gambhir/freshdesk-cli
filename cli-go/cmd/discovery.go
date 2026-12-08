@@ -78,6 +78,9 @@ func describe(c *cobra.Command) commandInfo {
 		if c.Name() == "update" && c.Parent().Name() == "freshdesk" {
 			info.PossibleEffects = []string{"read", "local-write"}
 		}
+		if c.Name() == "report-bug" && c.Parent().Name() == "freshdesk" {
+			info.PossibleEffects = []string{"read", "external-write"}
+		}
 	}
 	return info
 }
@@ -146,6 +149,13 @@ func (a *app) commandsCmd() *cobra.Command {
 				resolved = "read"
 			}
 		}
+		if target.CommandPath() == "freshdesk report-bug" {
+			dry, _ := target.Flags().GetBool("dry-run")
+			resolved = "external-write"
+			if dry {
+				resolved = "read"
+			}
+		}
 		flags := map[string]string{}
 		target.Flags().Visit(func(f *pflag.Flag) {
 			v := f.Value.String()
@@ -156,7 +166,7 @@ func (a *app) commandsCmd() *cobra.Command {
 		})
 		keyStdin, _ := target.Flags().GetBool("key-stdin")
 		interactive := target.CommandPath() == "freshdesk auth login" && !keyStdin
-		return a.print(map[string]any{"contract_version": "agent-cli/v1", "catalog_hash": registry.Hash(), "command_id": info.ID, "command": target.CommandPath(), "canonical_path": info.Path, "effect": resolved, "effects": []string{resolved}, "conditional": info.Conditional, "interactive": interactive, "secret_output": false, "flags": flags, "args": positionals, "dry_run_supported": info.Operation != nil || target.CommandPath() == "freshdesk api request"})
+		return a.print(map[string]any{"contract_version": "agent-cli/v1", "catalog_hash": registry.Hash(), "command_id": info.ID, "command": target.CommandPath(), "canonical_path": info.Path, "effect": resolved, "effects": []string{resolved}, "conditional": info.Conditional, "interactive": interactive, "secret_output": false, "flags": flags, "args": positionals, "dry_run_supported": info.Operation != nil || target.CommandPath() == "freshdesk api request" || target.CommandPath() == "freshdesk report-bug"})
 	}})
 	return c
 }
