@@ -564,6 +564,46 @@ freshdesk doctor [flags]
       --online[=true|false]   Verify credentials with GET /agents/me
 ```
 
+### freshdesk report-bug
+
+Report a bug in this CLI to its maintainers (scrubbed GitHub issue)
+
+```text
+freshdesk report-bug [flags]
+```
+
+Report a bug in this CLI as a public GitHub issue on piyush-gambhir/freshdesk-cli.
+
+Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
+confusing error, a flag that does not work, or a missing feature you needed.
+Not for login problems, typos, permission errors or Freshdesk outages.
+
+The last failed freshdesk command (if it failed in the last 15 minutes) is
+attached automatically. Everything is scrubbed before it leaves your machine:
+the command keeps only its words and flag names, and tokens, emails, URLs,
+hosts (including your helpdesk domain), IPs, ids and quoted text are removed
+from the error and from your title and description, as are the values you typed
+if Freshdesk echoes them back. The report includes the CLI version, OS and auth
+method, never your helpdesk or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or FRESHDESK_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
+
+It needs no Freshdesk credentials and makes no Freshdesk request, so it also
+works in read-only mode. --dry-run shows the report without filing it.
+
+Filed with the GitHub CLI (gh) when it is installed and signed in; an open
+report with the same title gets a comment instead of a duplicate. Without gh,
+a prefilled link to open the issue is printed. At most 5 reports a day.
+
+```text
+  -d, --description string     What you ran, what you expected, what happened instead
+      --last[=true|false]      Attach the last failed command even if it is older than 15 minutes
+      --no-last[=true|false]   Do not attach the last failed command
+  -t, --title string           One line: what broke (required)
+```
+
 ### freshdesk update
 
 Check or install a checksummed GitHub release

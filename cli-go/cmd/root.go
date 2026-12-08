@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"time"
 	"unicode"
@@ -20,6 +21,7 @@ import (
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/config"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/output"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/registry"
+	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/report"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/secrets"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -93,7 +95,7 @@ func newRoot(a *app) *cobra.Command {
 	for _, op := range registry.Operations {
 		a.addOperation(root, op)
 	}
-	root.AddCommand(a.authCmd(), a.configCmd(), a.commandsCmd(), a.apiCmd(), a.updateCmd(), a.doctorCmd())
+	root.AddCommand(a.authCmd(), a.configCmd(), a.commandsCmd(), a.apiCmd(), a.updateCmd(), a.doctorCmd(), a.reportBugCmd())
 	root.AddCommand(&cobra.Command{Use: "version", Short: "Print version, commit, and build date", Args: cobra.NoArgs, Annotations: effect("read"), RunE: func(cmd *cobra.Command, args []string) error {
 		return a.print(map[string]any{"version": build.Version, "commit": build.Commit, "date": build.Date, "catalog_hash": registry.Hash()})
 	}})
@@ -121,8 +123,19 @@ func Run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	return execute(ctx, &app{in: in, out: out, errOut: errOut}, args)
 }
 
-func execute(ctx context.Context, a *app, args []string) int {
+func execute(ctx context.Context, a *app, args []string) (code int) {
 	root := newRoot(a)
+	defer func() {
+		if r := recover(); r != nil {
+			err := fmt.Errorf("panic: %v\n%s", r, debug.Stack())
+			a.recordFailure(root, args, err)
+			fmt.Fprintf(a.errOut, "freshdesk crashed: %v\n", r)
+			if off, _ := report.Disabled("freshdesk"); !off {
+				fmt.Fprintf(a.errOut, "This is a bug. Report it (details are scrubbed first):\n  freshdesk report-bug -t \"crash: <what you ran>\"\n")
+			}
+			code = 2
+		}
+	}()
 	root.SetArgs(args)
 	err := root.ExecuteContext(ctx)
 	if err == nil {
@@ -153,7 +166,25 @@ func execute(ctx context.Context, a *app, args []string) int {
 		_ = json.Unmarshal([]byte(message), &safe)
 		fmt.Fprintln(a.errOut, "Error:", safe.Error.Message)
 	}
+	a.recordFailure(root, args, redactedError(message))
 	return 1
+}
+
+// redactedError rebuilds the already credential-redacted error for report-bug.
+// Response details are left out: they can hold customer data.
+func redactedError(message string) error {
+	var safe struct {
+		Error client.APIError `json:"error"`
+	}
+	_ = json.Unmarshal([]byte(message), &safe)
+	e := safe.Error
+	text := e.Message
+	if e.HTTPStatus != 0 {
+		text = fmt.Sprintf("%s (%s error, HTTP %d)", text, e.Kind, e.HTTPStatus)
+	} else if e.Kind != "" {
+		text = fmt.Sprintf("%s (%s error)", text, e.Kind)
+	}
+	return errors.New(text)
 }
 
 func errorFormat(root *cobra.Command, args []string, fallback string) string {
