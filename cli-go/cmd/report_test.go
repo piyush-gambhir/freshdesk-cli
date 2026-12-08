@@ -110,3 +110,47 @@ func TestReportBugResolvesWithoutNetwork(t *testing.T) {
 		}
 	}
 }
+
+func TestReportBugRemovesTypedValuesFromError(t *testing.T) {
+	isolate(t)
+	fakeGH(t, `[]`)
+	t.Setenv("FRESHDESK_DOMAIN", "example")
+	t.Setenv("FRESHDESK_API_KEY", "privatekey123")
+	tr := transportFunc(func(*http.Request) (*http.Response, error) {
+		return response(404, `{"description":"no company zorblaxco in this helpdesk"}`, nil), nil
+	})
+	if code, _, _ := call(t, tr, "", "api", "request", "GET", "/api/v2/companies/zorblaxco"); code == 0 {
+		t.Fatal("expected the request to fail")
+	}
+	code, out, stderr := call(t, nil, "", "report-bug", "-t", "api request fails", "--dry-run")
+	if code != 0 || !strings.Contains(out, "### Error") {
+		t.Fatalf("%d %q %q", code, out, stderr)
+	}
+	if strings.Contains(strings.ToLower(out), "zorblaxco") {
+		t.Fatalf("report kept a typed value:\n%s", out)
+	}
+}
+
+func TestReportBugOffSwitch(t *testing.T) {
+	isolate(t)
+	log := fakeGH(t, `[]`)
+	t.Setenv("FRESHDESK_DOMAIN", "example")
+	t.Setenv("FRESHDESK_API_KEY", "privatekey123")
+	t.Setenv("FRESHDESK_NO_BUG_REPORTS", "1")
+	tr := transportFunc(func(*http.Request) (*http.Response, error) {
+		return response(404, `{"description":"not found"}`, nil), nil
+	})
+	if code, _, _ := call(t, tr, "", "tickets", "get", "987654"); code == 0 {
+		t.Fatal("expected the lookup to fail")
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(os.Getenv("FRESHDESK_CONFIG")), "last-failure.json")); err == nil {
+		t.Fatal("a failure was recorded with FRESHDESK_NO_BUG_REPORTS=1")
+	}
+	code, _, stderr := call(t, nil, "", "report-bug", "-t", "something broke")
+	if code == 0 || !strings.Contains(stderr, "FRESHDESK_NO_BUG_REPORTS") {
+		t.Fatalf("report-bug while off: %d %q", code, stderr)
+	}
+	if calls, _ := os.ReadFile(log); len(calls) != 0 {
+		t.Fatalf("gh was called while reporting is off: %s", calls)
+	}
+}

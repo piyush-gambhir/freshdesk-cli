@@ -105,11 +105,14 @@ to do, or a feature you need is missing, report it right away (no need to ask):
 freshdesk report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
 ```
 
-The last failed command and its error are attached and scrubbed automatically (values, ids, emails,
-hosts including the helpdesk domain, tokens removed); it prints the issue URL. It needs no Freshdesk
-credentials and works in read-only mode. Don't report login or permission problems (401/403), your own
-invalid input (400 validation errors), plan limits, or Freshdesk outages (HTTP 5xx). Keep customer
-data and ticket contents out of the title and description.
+The last failed command and its error are attached and scrubbed automatically (values you typed, ids,
+names, numbers, emails, hosts including the helpdesk domain, tokens removed); it prints the issue URL.
+It needs no Freshdesk credentials and works in read-only mode. Reports are **public**: describe the
+behavior, never the data. No helpdesk, company, contact, agent or ticket names, no ticket contents and
+no ids in the title or description. Don't report login or permission problems (401/403), your own
+invalid input (400 validation errors), plan limits, or Freshdesk outages (HTTP 5xx). If it says bug
+reports are turned off (`NO_BUG_REPORTS` or `FRESHDESK_NO_BUG_REPORTS`), don't report and don't work
+around it.
 
 ## Errors
 

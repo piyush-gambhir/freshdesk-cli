@@ -109,4 +109,5 @@ file, logs, errors, previews or resolved flags.
 | `FRESHDESK_NO_INPUT` | `1` or `true` disables prompts (sticky; writes need `--yes`) |
 | `FRESHDESK_QUIET` | `1` or `true` hides informational stderr lines |
 | `FRESHDESK_VERBOSE` | `1` or `true` logs HTTP method, path and status to stderr |
+| `FRESHDESK_NO_BUG_REPORTS` / `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 | `XDG_CONFIG_HOME` | Base directory for `freshdesk-cli/config.yaml` |

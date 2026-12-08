@@ -72,8 +72,13 @@ The last failed freshdesk command (if it failed in the last 15 minutes) is
 attached automatically. Everything is scrubbed before it leaves your machine:
 the command keeps only its words and flag names, and tokens, emails, URLs,
 hosts (including your helpdesk domain), IPs, ids and quoted text are removed
-from the error and from your title and description. The report includes the
-CLI version, OS and auth method, never your helpdesk or account.
+from the error and from your title and description, as are the values you typed
+if Freshdesk echoes them back. The report includes the CLI version, OS and auth
+method, never your helpdesk or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or FRESHDESK_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
 
 It needs no Freshdesk credentials and makes no Freshdesk request, so it also
 works in read-only mode. --dry-run shows the report without filing it.
@@ -139,8 +144,9 @@ func failedRecently(at string) bool {
 	return err == nil && time.Since(t) < recentFailure
 }
 
-// maskedCommandLine renders args with every value replaced, for bug reports.
-func maskedCommandLine(root *cobra.Command, args []string) string {
+// maskedCommandLine renders args with every value replaced, for bug reports,
+// and returns the values so they can be removed from the error text too.
+func maskedCommandLine(root *cobra.Command, args []string) (string, []string) {
 	cur := root
 	isCommand := func(word string, _ int) bool {
 		for _, c := range cur.Commands() {
@@ -167,7 +173,7 @@ func maskedCommandLine(root *cobra.Command, args []string) string {
 		}
 		return false
 	}
-	return report.MaskArgs("freshdesk", args, isCommand, takesValue)
+	return report.MaskArgsValues("freshdesk", args, isCommand, takesValue)
 }
 
 // recordFailure keeps a scrubbed copy of a failed command for report-bug.
@@ -176,5 +182,8 @@ func (a *app) recordFailure(root *cobra.Command, args []string, err error) {
 	if len(args) > 0 && (args[0] == "report-bug" || args[0] == "bug" || args[0] == "commands") {
 		return
 	}
-	report.RecordFailure(a.reportConfig(), maskedCommandLine(root, args), err)
+	rc := a.reportConfig()
+	masked, values := maskedCommandLine(root, args)
+	rc.Values = values
+	report.RecordFailure(rc, masked, err)
 }

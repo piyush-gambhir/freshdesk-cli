@@ -138,6 +138,7 @@ Profiles live in `~/.config/freshdesk-cli/config.yaml`, respecting `XDG_CONFIG_H
 | `FRESHDESK_CONFIG` | Explicit config path |
 | `FRESHDESK_READ_ONLY`, `FRESHDESK_NO_INPUT` | Sticky restrictions (`1` or `true`) |
 | `FRESHDESK_VERBOSE`, `FRESHDESK_QUIET` | Diagnostic controls |
+| `FRESHDESK_NO_BUG_REPORTS`, `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands |
 
 The full authentication guide, including storage locations and permissions, is [docs/CREDENTIALS.md](docs/CREDENTIALS.md).
 
@@ -156,7 +157,7 @@ Discovery and resolution work offline, without loading configuration or touching
 
 Resolver classifications include explicit `secret_output` and `interactive` booleans for harnesses such as Reckon. `secret_output` is false; `auth login` is marked interactive unless `--key-stdin` is selected.
 
-`freshdesk report-bug -t "what broke"` files a public GitHub issue about the CLI itself, with the last failed command attached, so agents can report CLI bugs as they hit them. Values, ids, emails, hosts (including your helpdesk domain) and tokens are scrubbed first; `--dry-run` shows the report without filing it. It needs no Freshdesk credentials and works in read-only mode.
+`freshdesk report-bug -t "what broke"` files a public GitHub issue about the CLI itself, with the last failed command attached, so agents can report CLI bugs as they hit them. Values you typed, ids, names, numbers, emails, hosts (including your helpdesk domain) and tokens are scrubbed first; `--dry-run` shows the report without filing it. It needs no Freshdesk credentials and works in read-only mode. Turn it off with `NO_BUG_REPORTS=1` (all CLIs) or `FRESHDESK_NO_BUG_REPORTS=1`.
 
 ## Coverage and verification limits
 

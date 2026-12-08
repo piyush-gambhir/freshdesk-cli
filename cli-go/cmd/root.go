@@ -21,6 +21,7 @@ import (
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/config"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/output"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/registry"
+	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/report"
 	"github.com/piyush-gambhir/freshdesk-cli/cli-go/internal/secrets"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -128,7 +129,10 @@ func execute(ctx context.Context, a *app, args []string) (code int) {
 		if r := recover(); r != nil {
 			err := fmt.Errorf("panic: %v\n%s", r, debug.Stack())
 			a.recordFailure(root, args, err)
-			fmt.Fprintf(a.errOut, "freshdesk crashed: %v\nThis is a bug. Report it (details are scrubbed first):\n  freshdesk report-bug -t \"crash: <what you ran>\"\n", r)
+			fmt.Fprintf(a.errOut, "freshdesk crashed: %v\n", r)
+			if off, _ := report.Disabled("freshdesk"); !off {
+				fmt.Fprintf(a.errOut, "This is a bug. Report it (details are scrubbed first):\n  freshdesk report-bug -t \"crash: <what you ran>\"\n")
+			}
 			code = 2
 		}
 	}()

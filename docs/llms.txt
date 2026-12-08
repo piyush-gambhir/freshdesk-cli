@@ -125,11 +125,17 @@ Print version, commit, build date and catalog hash.
 `freshdesk report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a public GitHub issue on
 piyush-gambhir/freshdesk-cli (label `agent-report`) through `gh`, or prints a prefilled link without it.
 The last failed command (within 15 minutes) and its error are attached. Everything is scrubbed first:
-the command keeps only command words and flag names; tokens, emails, URLs, hosts (including your
-`<company>.freshdesk.com` domain), IPs, long ids, phone numbers and quoted text are removed. An open
-report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows the report
-without filing. It needs no Freshdesk credentials and works in read-only mode. Use it for CLI bugs,
-not for auth, permission, input or Freshdesk outage errors.
+the command keeps only command words and flag names; the values typed on it are also removed from the
+error, as are tokens, emails, URLs, hosts (including your `<company>.freshdesk.com` domain), IPs, ids,
+numbers of 6+ digits, phone numbers, names after words like "company" or "user", bracketed and quoted
+text, and non-English words. API response details are never attached. Reports are public: keep names,
+ids and ticket contents out of the title and description. An open report with the same title gets a
+comment instead. Limit: 5 a day. `--dry-run` shows the report without filing. It needs no Freshdesk
+credentials and works in read-only mode. Use it for CLI bugs, not for auth, permission, input or
+Freshdesk outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or
+`FRESHDESK_NO_BUG_REPORTS=1`: no failure is recorded and `report-bug` refuses to file.
 
 ## Conventions
 
@@ -145,4 +151,4 @@ not for auth, permission, input or Freshdesk outage errors.
 
 ## Environment
 
-`FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY`, `FRESHDESK_PROFILE`, `FRESHDESK_CONFIG`, `FRESHDESK_READ_ONLY`, `FRESHDESK_NO_INPUT`, `FRESHDESK_QUIET`, `FRESHDESK_VERBOSE`, `XDG_CONFIG_HOME`. Config: `~/.config/freshdesk-cli/config.yaml`.
+`FRESHDESK_DOMAIN`, `FRESHDESK_API_KEY`, `FRESHDESK_PROFILE`, `FRESHDESK_CONFIG`, `FRESHDESK_READ_ONLY`, `FRESHDESK_NO_INPUT`, `FRESHDESK_QUIET`, `FRESHDESK_VERBOSE`, `FRESHDESK_NO_BUG_REPORTS`, `XDG_CONFIG_HOME`. Config: `~/.config/freshdesk-cli/config.yaml`.
