@@ -1,6 +1,6 @@
 # Contributing
 
-The Go/Cobra implementation is in `cli-go/`. Use Go 1.27.3 or later. Tests use fake transports, temporary config directories, and the keyring mock; they never need a live helpdesk.
+The Go/Cobra implementation is in `cli-go/`. Use Go 1.27.5 or later. Tests use fake transports, temporary config directories, and the keyring mock; they never need a live helpdesk.
 
 ```sh
 make test

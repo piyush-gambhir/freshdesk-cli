@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/freshdesk-cli/main/i
 
 Installs `freshdesk` to `~/.local/bin`, verifying SHA-256 checksums first. Override with `INSTALL_DIR`, or pin a version with `VERSION=v0.1.3`. Prebuilt archives support macOS, Linux, and Windows on amd64 and arm64. Download Windows ZIPs from [Releases](https://github.com/piyush-gambhir/freshdesk-cli/releases).
 
-From source, with Go 1.27.3 or later:
+From source, with Go 1.27.5 or later:
 
 ```sh
 git clone https://github.com/piyush-gambhir/freshdesk-cli.git

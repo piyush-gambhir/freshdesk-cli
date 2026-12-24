@@ -8,7 +8,7 @@ This is the machine-readable manual for the `freshdesk` command-line tool, for L
 
 - **Binary:** `freshdesk`
 - **Unaffiliated:** independent open-source project; not affiliated with or endorsed by Freshworks.
-- **Platforms:** macOS, Linux, Windows (amd64, arm64). Go 1.27.3+ to build from source.
+- **Platforms:** macOS, Linux, Windows (amd64, arm64). Go 1.27.5+ to build from source.
 - **Agent-friendly:** `-o json|yaml|csv`, offline command discovery (`freshdesk commands`), `--read-only`, `--no-input`, write previews with `--dry-run` and plan hashes (`--expect-plan`), data on stdout and diagnostics on stderr, JSON errors under `-o json`.
 
 ## Links
