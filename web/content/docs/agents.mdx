@@ -3,6 +3,28 @@ title: Coding agents
 description: Discover commands offline and run structured, non-interactive reads or reviewed writes.
 ---
 
+## Hand it to your agent
+
+Send your agent this message:
+
+```text
+Set up Freshdesk CLI for me.
+Read https://projects.piyushgambhir.com/freshdesk-cli/llms.txt and follow the steps there.
+Check with me before you change anything in Freshdesk.
+```
+
+[`llms.txt`](https://projects.piyushgambhir.com/freshdesk-cli/llms.txt) tells it how to install the tool, what to
+ask you to do, and which rules to follow. Signing in stays with you: run `freshdesk auth login --domain your-team` yourself, so
+no password or key passes through the conversation.
+
+To teach an agent the commands without the rest, add the skill:
+
+```bash
+npx skills add piyush-gambhir/freshdesk-cli@freshdesk
+```
+
+## Explore the commands
+
 Any agent or harness that can execute shell commands can use `freshdesk`. Start with the offline catalog:
 
 ```bash

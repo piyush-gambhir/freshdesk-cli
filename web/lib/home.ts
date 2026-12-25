@@ -3,8 +3,7 @@ import { site } from './site';
 /** The words on the home page. */
 export const home = {
   lede:
-    'Look up tickets and customers, and check exactly what a change will send before you send it.',
-  platforms: 'For macOS and Linux.',
+    'Your agent can look up tickets and customers, and show you a reply word for word before it goes out.',
   installNote: 'This gets the latest release and puts it on your machine.',
   structuredDescription: site.description,
   keywords: [
@@ -16,6 +15,15 @@ export const home = {
     'Freshdesk automation',
     'helpdesk CLI',
   ],
+  agent: {
+    service: 'Freshdesk',
+    skillPath: 'freshdesk/SKILL.md',
+    skillCommand: 'npx skills add piyush-gambhir/freshdesk-cli@freshdesk',
+    loginCommand: 'freshdesk auth login --domain your-team',
+    checkCommand: 'freshdesk auth status --verify -o json',
+    resolveCommand: 'freshdesk commands resolve -- tickets delete 4821',
+    envPrefix: 'FRESHDESK',
+  },
   coversIntro: 'Tickets first, and the rest of the account behind them.',
   areas: [
     {
