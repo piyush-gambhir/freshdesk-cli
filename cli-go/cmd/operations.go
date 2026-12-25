@@ -108,7 +108,7 @@ func (a *app) requestFlags(c *cobra.Command, write, paginated bool) *requestFlag
 	}
 	if paginated {
 		f.IntVar(&r.page, "page", 1, "Page number (starts at 1)")
-		f.IntVar(&r.perPage, "per-page", 30, "Page size, 1-100 (search APIs use 30)")
+		f.IntVar(&r.perPage, "per-page", 30, "Page size, 1-100 (default 30, or 100 with --all on page-paginated lists; search APIs use 30)")
 		f.BoolVar(&r.all, "all", false, "Collect pages, stopping at --max-pages or the API limit")
 		f.IntVar(&r.maxPages, "max-pages", 100, "Maximum pages to collect with --all, 1-500")
 	}
@@ -248,8 +248,14 @@ func (a *app) prepare(cmd *cobra.Command, op registry.Operation, path string, r 
 			if cmd.Flags().Changed("per-page") && r.perPage != 30 {
 				return nil, fmt.Errorf("search APIs use 30 results per page")
 			}
-		} else if q.Get("per_page") == "" || cmd.Flags().Changed("per-page") {
+		} else if cmd.Flags().Changed("per-page") {
 			q.Set("per_page", strconv.Itoa(r.perPage))
+		} else if q.Get("per_page") == "" {
+			perPage := r.perPage
+			if r.all && op.Pagination == "page" {
+				perPage = 100
+			}
+			q.Set("per_page", strconv.Itoa(perPage))
 		}
 	}
 	for _, key := range []string{"page", "per_page"} {
