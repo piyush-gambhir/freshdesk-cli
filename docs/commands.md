@@ -36,7 +36,7 @@ All corresponding API commands accept these flags. Fields that are not relevant 
       --order-type string      Query parameter order_type
       --page int               Page number (starts at 1) (default 1)
       --param stringArray      Query parameter KEY=VALUE; repeat for multiple values
-      --per-page int           Page size, 1-100 (search APIs use 30) (default 30)
+      --per-page int           Page size, 1-100 (default 30, or 100 with --all on page-paginated lists; search APIs use 30) (default 30)
       --prev-token string      Query parameter prev_token
       --query string           Query parameter query
       --requester-id string    Query parameter requester_id

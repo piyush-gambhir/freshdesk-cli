@@ -42,7 +42,7 @@ freshdesk update --yes     # install it, checksum-verified
 
 ## Commands
 
-API commands take resource IDs as positional arguments in route order (`freshdesk tickets get 123`, `freshdesk tickets note 123 ...`). List commands accept `--page`, `--per-page`, `--all`, `--max-pages` and `--param KEY=VALUE`. Write commands accept `--input-json`, `--set FIELD=VALUE`, `--body-file`, `--attach FILE`, `--upload FIELD=FILE`, `--dry-run`, `--expect-plan`, `--yes`. Run `freshdesk <group> <command> --help` for flags.
+API commands take resource IDs as positional arguments in route order (`freshdesk tickets get 123`, `freshdesk tickets note 123 ...`). List commands accept `--page`, `--per-page` (default 30, or 100 with `--all` on page-paginated non-search lists when unset), `--all`, `--max-pages` and `--param KEY=VALUE`. Write commands accept `--input-json`, `--set FIELD=VALUE`, `--body-file`, `--attach FILE`, `--upload FIELD=FILE`, `--dry-run`, `--expect-plan`, `--yes`. Run `freshdesk <group> <command> --help` for flags.
 
 ### API resource groups
 
