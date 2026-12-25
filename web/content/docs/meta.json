@@ -1,7 +1,18 @@
 {
   "title": "Documentation",
   "pages": [
-    "index", "installation", "authentication", "quickstart", "safety", "output-formats", "pagination", "agents", "compatibility",
-    "---Commands---", "...commands", "---Reference---", "...reference"
+    "index",
+    "agents",
+    "installation",
+    "authentication",
+    "quickstart",
+    "safety",
+    "output-formats",
+    "pagination",
+    "compatibility",
+    "---Commands---",
+    "...commands",
+    "---Reference---",
+    "...reference"
   ]
 }

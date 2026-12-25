@@ -1,34 +1,54 @@
 {
-  "tasks": [
-    {
-      "label": "See my tickets",
-      "command": "freshdesk tickets list -o json | jq -c '.data[] | {id, subject, status}'",
-      "output": "{\"id\":4821,\"subject\":\"Invoice shows the wrong address\",\"status\":2}\n{\"id\":4819,\"subject\":\"Cannot reset my password\",\"status\":2}\n{\"id\":4816,\"subject\":\"Parcel arrived with a broken lid\",\"status\":3}\n{\"id\":4812,\"subject\":\"How do I add a second user?\",\"status\":2}\n{\"id\":4807,\"subject\":\"Refund has not arrived yet\",\"status\":3}"
-    },
-    {
-      "label": "Reply to a customer",
-      "command": "freshdesk tickets reply 4821 --body \"A new invoice is on its way.\" --yes",
-      "output": "attachments  []\nbcc_emails   []\nbody         <div>A new invoice is on its way.</div>\nbody_text    A new invoice is on its way.\ncc_emails    []\ncreated_at   2026-12-18T10:02:41Z\nfrom_email   help@example.com\nid           48210093344\nticket_id    4821\nto_emails    [\"maya@example.com\"]\nupdated_at   2026-12-18T10:02:41Z\nuser_id      48015530871"
-    },
-    {
-      "label": "Find a customer",
-      "command": "freshdesk contacts autocomplete --term maya",
-      "output": "id           name\n48062214907  Maya Chen\n48062198350  Maya Okafor"
-    },
-    {
-      "label": "Preview a change first",
-      "command": "freshdesk tickets update 4821 --status resolved --dry-run -o yaml",
-      "output": "dry_run: true\nplan:\n  contract_version: agent-cli/v1\n  command_id: freshdesk.tickets.update\n  catalog_hash: 8350e8d247eadf691689ab201ae7612d3079c71fbe064d8971f6c29d44726309\n  cli_version: 0.1.6\n  effect: write\n  method: PUT\n  url: https://support.example.com/api/v2/tickets/4821\n  body:\n    status: 4\n  plan_hash: f78cb7ac15a980701cdd5564f2cd5ae8554a39078bd2f8b50b73d21096dde091"
-    }
-  ],
-  "formats": {
-    "command": "freshdesk contacts autocomplete --term maya",
-    "table": "id           name\n48062214907  Maya Chen\n48062198350  Maya Okafor",
-    "json": "{\n  \"command_id\": \"freshdesk.contacts.autocomplete\",\n  \"contract_version\": \"agent-cli/v1\",\n  \"data\": [\n    {\n      \"id\": 48062214907,\n      \"name\": \"Maya Chen\"\n    },\n    {\n      \"id\": 48062198350,\n      \"name\": \"Maya Okafor\"\n    }\n  ],\n  \"meta\": {\n    \"complete\": null,\n    \"http_status\": 200,\n    \"requests\": 1,\n    \"warnings\": []\n  }\n}",
-    "yaml": "command_id: freshdesk.contacts.autocomplete\ncontract_version: agent-cli/v1\ndata:\n  - id: 48062214907\n    name: Maya Chen\n  - id: 48062198350\n    name: Maya Okafor\nmeta:\n  complete: null\n  http_status: 200\n  requests: 1\n  warnings: []"
-  },
   "refused": {
     "command": "freshdesk --read-only tickets delete 4821",
     "output": "Error: operation is blocked by read-only mode"
+  },
+  "sessions": [
+    {
+      "ask": "Let ticket 4821 know the invoice is fixed",
+      "steps": [
+        {
+          "command": "freshdesk tickets reply 4821 --body \"A new invoice is on its way.\" --dry-run -o json | jq '.plan | {method, url, body, plan_hash}'",
+          "output": "{\n  \"method\": \"POST\",\n  \"url\": \"https://support.example.com/api/v2/tickets/4821/reply\",\n  \"body\": {\n    \"body\": \"A new invoice is on its way.\"\n  },\n  \"plan_hash\": \"a2d81162f43f95540dbd412a66c3a97aecc2e3961f2a547c28054e9e794bb987\"\n}"
+        }
+      ],
+      "answer": "Nothing has gone out yet. This is exactly what the customer would get. Shall I send it?"
+    },
+    {
+      "ask": "What needs an answer today?",
+      "steps": [
+        {
+          "command": "freshdesk tickets list -o json | jq -c '.data[] | select(.status == 2) | {id, subject}'",
+          "output": "{\"id\":4821,\"subject\":\"Invoice shows the wrong address\"}\n{\"id\":4819,\"subject\":\"Cannot reset my password\"}\n{\"id\":4812,\"subject\":\"How do I add a second user?\"}"
+        }
+      ],
+      "answer": "Three tickets are open: the wrong address on an invoice, a password reset, and a question about adding a second user."
+    },
+    {
+      "ask": "Look up Maya’s contact details",
+      "steps": [
+        {
+          "command": "freshdesk contacts autocomplete --term maya -o json | jq -c '.data[]'",
+          "output": "{\"id\":48062214907,\"name\":\"Maya Chen\"}\n{\"id\":48062198350,\"name\":\"Maya Okafor\"}"
+        }
+      ],
+      "answer": "There are two Mayas, Maya Chen and Maya Okafor. Which one do you mean?"
+    }
+  ],
+  "resolve": {
+    "command": "freshdesk commands resolve -- tickets delete 4821 | jq -c '{command, effect}'",
+    "output": "{\"command\":\"freshdesk tickets delete\",\"effect\":\"write\"}"
+  },
+  "error": {
+    "command": "freshdesk tickets get 9999 -o json 2>&1 | jq -c '.error | {kind, http_status, message}'",
+    "output": "{\"kind\":\"not_found\",\"http_status\":404,\"message\":\"Freshdesk returned HTTP 404\"}"
+  },
+  "noinput": {
+    "command": "freshdesk --no-input tickets delete 4821",
+    "output": "Error: DELETE /api/v2/tickets/4821 requires --yes when input is non-interactive"
+  },
+  "hand": {
+    "command": "freshdesk contacts autocomplete --term maya",
+    "output": "id           name\n48062214907  Maya Chen\n48062198350  Maya Okafor"
   }
 }
