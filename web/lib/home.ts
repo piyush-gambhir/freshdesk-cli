@@ -23,6 +23,8 @@ export const home = {
     checkCommand: 'freshdesk auth status --verify -o json',
     resolveCommand: 'freshdesk commands resolve -- tickets delete 4821',
     envPrefix: 'FRESHDESK',
+    reads: ['tickets list', 'contacts list'],
+    writes: ['tickets reply', 'tickets delete'],
   },
   coversIntro: 'Tickets first, and the rest of the account behind them.',
   areas: [
