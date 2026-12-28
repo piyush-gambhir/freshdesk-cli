@@ -12,7 +12,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" effective="December 9, 2026">
-      <p className="legal-page__lede">
+      <p>
         Freshdesk CLI is an independent, unofficial open-source program that runs on your computer.
         The CLI has no maintainer-operated API backend, analytics, telemetry, or advertising.
       </p>

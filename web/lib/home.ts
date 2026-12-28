@@ -1,7 +1,18 @@
+import { Inbox, Reply, Users } from 'lucide-react';
 import { site } from './site';
 
 /** The words on the home page. */
 export const home = {
+  heading: 'Take your inbox to the terminal',
+  intro:
+    'Find open tickets, look up customers and preview replies yourself, or hand the work to your coding agent.',
+  /** Tabs of the demo, in the order of the sessions in demo.json. */
+  examples: [
+    { title: 'Reply', icon: Reply },
+    { title: 'Inbox', icon: Inbox },
+    { title: 'Contacts', icon: Users },
+  ],
+  /** The social card's description. */
   lede:
     'Your agent can look up tickets and customers, and show you a reply word for word before it goes out.',
   installNote: 'This gets the latest release and puts it on your machine.',
@@ -25,6 +36,10 @@ export const home = {
     envPrefix: 'FRESHDESK',
     reads: ['tickets list', 'contacts list'],
     writes: ['tickets reply', 'tickets delete'],
+  },
+  cards: {
+    title: 'Every card is one command',
+    body: 'Pick one to copy the command behind it.',
   },
   coversIntro: 'Tickets first, and the rest of the account behind them.',
   areas: [
@@ -54,16 +69,9 @@ export const home = {
       href: '/docs/safety',
     },
   ],
-  steps: [
-    {
-      title: 'Sign in',
-      body: 'Give your Freshdesk name and paste an API key. It’s checked, then kept in your system keychain.',
-      command: 'freshdesk auth login --domain your-team',
-    },
-    {
-      title: 'Try it',
-      body: 'Read tickets with changes switched off.',
-      command: 'freshdesk --read-only tickets list --per-page 10',
-    },
-  ],
+  signIn: {
+    title: 'Sign in',
+    body: 'Give your Freshdesk name and paste an API key. It’s checked, then kept in your system keychain.',
+    command: 'freshdesk auth login --domain your-team',
+  },
 };
