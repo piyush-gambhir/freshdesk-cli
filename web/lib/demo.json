@@ -1,15 +1,11 @@
 {
-  "refused": {
-    "command": "freshdesk --read-only tickets delete 4821",
-    "output": "Error: operation is blocked by read-only mode"
-  },
   "sessions": [
     {
       "ask": "Let ticket 4821 know the invoice is fixed",
       "steps": [
         {
           "command": "freshdesk tickets reply 4821 --body \"A new invoice is on its way.\" --dry-run -o json | jq '.plan | {method, url, body, plan_hash}'",
-          "output": "{\n  \"method\": \"POST\",\n  \"url\": \"https://support.example.com/api/v2/tickets/4821/reply\",\n  \"body\": {\n    \"body\": \"A new invoice is on its way.\"\n  },\n  \"plan_hash\": \"a2d81162f43f95540dbd412a66c3a97aecc2e3961f2a547c28054e9e794bb987\"\n}"
+          "output": "{\n  \"method\": \"POST\",\n  \"url\": \"https://support.example.com/api/v2/tickets/4821/reply\",\n  \"body\": {\n    \"body\": \"A new invoice is on its way.\"\n  },\n  \"plan_hash\": \"8540317120c3fcca394aa88faef9d84eee67b77d44b056668a613761052ecd51\"\n}"
         }
       ],
       "answer": "Nothing has gone out yet. This is exactly what the customer would get. Shall I send it?"

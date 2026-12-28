@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
-      <p className="legal-page__lede">
+      <p>
         By installing or using Freshdesk CLI (the <code>freshdesk</code> command-line
         tool), you agree to these terms.
       </p>

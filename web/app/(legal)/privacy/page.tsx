@@ -12,16 +12,16 @@ export const metadata: Metadata = createPageMetadata({
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" effective="December 9, 2026">
-      <p className="legal-page__lede">
+      <p>
         Freshdesk CLI is an independent, unofficial open-source program that runs on your computer.
         The CLI has no maintainer-operated API backend, analytics, telemetry, or advertising.
       </p>
       <h2>Credentials and local files</h2>
       <p>
-        API keys are stored in the OS keychain by default. Choosing <code>--insecure-storage</code>
+        API keys are stored in the OS keychain by default. Choosing <code>--insecure-storage</code>{' '}
         explicitly saves a plaintext secrets file, with mode <code>0600</code> on Unix.
-        Windows relies on the user&apos;s filesystem ACLs. Profile metadata is stored separately in
-        <code> ~/.config/freshdesk-cli/config.yaml</code>. Environment authentication does not require
+        Windows relies on the user&apos;s filesystem ACLs. Profile metadata is stored separately in{' '}
+        <code>~/.config/freshdesk-cli/config.yaml</code>. Environment authentication does not require
         saving a credential. Configuration paths respect <code>XDG_CONFIG_HOME</code> and <code>FRESHDESK_CONFIG</code>. To support <code>freshdesk report-bug</code>, the CLI also keeps{' '}
         <code>last-failure.json</code> (the last failed command, values removed and error scrubbed) and{' '}
         <code>reports.json</code> (when reports were filed, to limit them to five a day) next to its
