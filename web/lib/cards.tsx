@@ -14,7 +14,7 @@ import {
   T,
 } from '@/components/card-kit';
 
-const SKY = '#8fc7ff';
+const MINT = '#7fe3b4';
 
 const open = [
   ['Wrong invoice address', '#4821, high', BAD],
@@ -115,7 +115,7 @@ export const cards: CardData[] = [
   },
   {
     command: 'freshdesk contacts autocomplete --term maya',
-    fill: SKY,
+    fill: MINT,
     face: (
       <>
         <T y={36} size={20} weight={650}>

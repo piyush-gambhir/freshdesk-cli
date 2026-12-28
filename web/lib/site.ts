@@ -6,10 +6,10 @@ export const site = {
   tagline: 'Give your agent Freshdesk',
   description:
     'An independent, unofficial command-line interface for Freshdesk. Work with tickets, customer records, knowledge bases, and account administration using structured output and explicit write controls.',
-  accent: 'oklch(0.82 0.18 116)',
-  accentHex: '#bfd122',
+  accent: 'oklch(0.74 0.17 328)',
+  accentHex: '#e380e0',
   /** The one bright colour that plays against the accent. It must carry dark text. */
-  highlight: 'oklch(0.83 0.12 350)',
+  highlight: 'oklch(0.9 0.17 95)',
   installCommand:
     'curl -fsSL https://raw.githubusercontent.com/piyush-gambhir/freshdesk-cli/main/install.sh | sh',
   /** Page, link preview and post descriptions for the home page. */

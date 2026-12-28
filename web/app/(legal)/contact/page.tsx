@@ -80,7 +80,7 @@ export default function ContactPage() {
       <p>
         Freshdesk CLI is an independent, unofficial tool and is not affiliated
         with, endorsed by, or sponsored by Freshworks. For issues with Freshdesk
-        Tools itself, use Freshworks&apos;s own support channels.
+        itself, use Freshworks&apos;s own support channels.
       </p>
     </LegalPage>
   );
