@@ -19,7 +19,7 @@
     "@fontsource/instrument-sans": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.3",
     "clsx": "^2.1.1",
-    "fumadocs-core": "16.19.8",
+    "fumadocs-core": "17.0.8",
     "fumadocs-mdx": "15.6.4",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.8",
     "lucide-react": "^1.96.0",
